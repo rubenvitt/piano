@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#0b0b12" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icon.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <title>Piano</title>
+  </head>
+  <body>
+    <div class="aurora" aria-hidden="true"></div>
+    <header class="bar">
+      <div class="brand"><span class="logo" aria-hidden="true"></span>Piano</div>
+      <div class="group">
+        <button id="rec" class="pill rec" aria-pressed="false" title="Aufnehmen"><span class="dot"></span>Aufnahme</button>
+        <button id="play" class="pill" aria-pressed="false" disabled title="Aufnahme abspielen">▶︎ Abspielen</button>
+      </div>
+      <div class="group status">
+        <span id="midi" class="chip">MIDI …</span>
+      </div>
+    </header>
+
+    <main class="stage">
+      <div class="readout" aria-live="polite">
+        <div id="chord" class="chord">&nbsp;</div>
+        <div id="notes" class="notes">&nbsp;</div>
+      </div>
+      <canvas id="viz" aria-hidden="true"></canvas>
+    </main>
+
+    <section class="console" aria-label="Einstellungen">
+      <div class="ctl">
+        <span class="cap">Oktave</span>
+        <div class="stepper">
+          <button id="oct-down" aria-label="Oktave tiefer">−</button>
+          <output id="octave">C4</output>
+          <button id="oct-up" aria-label="Oktave höher">+</button>
+        </div>
+      </div>
+      <button id="sustain" class="pedal" aria-pressed="false" title="Haltepedal (Leertaste)">Pedal</button>
+      <label class="ctl"><span class="cap">Lautstärke</span><input id="volume" type="range" min="0" max="1" step="0.01" /></label>
+      <label class="ctl"><span class="cap">Hall</span><input id="reverb" type="range" min="0" max="0.8" step="0.01" /></label>
+      <label class="ctl"><span class="cap">Beschriftung</span>
+        <select id="labels"><option value="none">Keine</option><option value="c">Nur C</option><option value="all">Alle</option></select>
+      </label>
+      <label class="ctl"><span class="cap">Notennamen</span>
+        <select id="naming"><option value="german">Deutsch (H)</option><option value="international">International (B)</option></select>
+      </label>
+    </section>
+
+    <div id="keyboard" class="keyboard"></div>
+
+    <button id="start" class="start">
+      <span class="start-title">Tippen zum Spielen</span>
+      <span class="start-sub">Tastatur A–K · Leertaste = Pedal · ← → Oktave · MIDI wird automatisch erkannt</span>
+    </button>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
