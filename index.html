@@ -2,7 +2,7 @@
 <html lang="de">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0b0b12" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -10,55 +10,128 @@
     <link rel="apple-touch-icon" href="./icon.svg" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <title>Piano</title>
-    <meta name="claude:search" content="A modern piano you play in the browser with mouse, touch, the computer keyboard or a MIDI keyboard. Notes rise from the keys as glowing ribbons while the played chord is named large above them. Dark glassy interface with sustain pedal, reverb, volume and a recorder." />
+    <meta name="claude:search" content="A practice companion for a real piano. It listens through the microphone or a MIDI keyboard, logs practice time automatically, and offers sight-reading, scale and metronome exercises with live feedback. Dark, glassy interface with a daily goal ring and weekly bars." />
   </head>
   <body>
     <div class="aurora" aria-hidden="true"></div>
     <header class="bar">
       <div class="brand"><span class="logo" aria-hidden="true"></span>Piano</div>
-      <div class="group">
-        <button id="rec" class="pill rec" aria-pressed="false" title="Aufnehmen"><span class="dot"></span>Aufnahme</button>
-        <button id="play" class="pill" aria-pressed="false" disabled title="Aufnahme abspielen">▶︎ Abspielen</button>
+      <div class="live" aria-live="off">
+        <span id="live-note" class="live-note">–</span>
+        <span class="meter"><span id="meter-fill"></span></span>
       </div>
-      <div class="group status">
-        <span id="midi" class="chip">MIDI …</span>
-      </div>
+      <button id="mic" class="pill" aria-pressed="false">Mikrofon</button>
+      <span id="midi" class="chip">MIDI</span>
     </header>
 
-    <main class="stage">
-      <div class="readout" aria-live="polite">
-        <div id="chord" class="chord">&nbsp;</div>
-        <div id="notes" class="notes">&nbsp;</div>
-      </div>
-      <canvas id="viz" aria-hidden="true"></canvas>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-view="today" aria-selected="true">Heute</button>
+      <button role="tab" data-view="reading">Notenlesen</button>
+      <button role="tab" data-view="scales">Tonleitern</button>
+      <button role="tab" data-view="metro">Metronom</button>
+    </nav>
+
+    <main>
+      <!-- Heute -->
+      <section id="view-today" class="view">
+        <div class="today">
+          <div class="ring-card card">
+            <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring-bg" cx="60" cy="60" r="52" />
+              <circle id="ring" class="ring-fg" cx="60" cy="60" r="52" />
+            </svg>
+            <div class="ring-text">
+              <div id="today-min" class="big">0</div>
+              <div class="muted">von <span id="goal-label">20</span> Min heute</div>
+            </div>
+          </div>
+          <div class="side">
+            <div class="card status-card">
+              <div id="status-dot" class="status-dot"></div>
+              <div>
+                <div id="status-title" class="status-title">Wartet auf dein Spiel</div>
+                <div id="status-sub" class="muted">Schalte das Mikrofon ein oder steck ein MIDI-Keyboard an. Die Übezeit läuft dann von allein.</div>
+              </div>
+            </div>
+            <div class="stats">
+              <div class="card stat"><div id="streak" class="num">0</div><div class="muted">Tage in Folge</div></div>
+              <div class="card stat"><div id="week-total" class="num">0</div><div class="muted">Min diese Woche</div></div>
+              <div class="card stat"><div id="notes-today" class="num">0</div><div class="muted">Töne heute</div></div>
+            </div>
+            <div class="card week">
+              <div class="card-head"><span>Letzte 7 Tage</span>
+                <label class="goal">Tagesziel
+                  <select id="goal"><option>10</option><option>15</option><option selected>20</option><option>30</option><option>45</option><option>60</option></select> Min
+                </label>
+              </div>
+              <div id="bars" class="bars"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Notenlesen -->
+      <section id="view-reading" class="view" hidden>
+        <div class="toolbar">
+          <select id="level"></select>
+          <label class="check"><input id="octave-strict" type="checkbox" /> Oktave muss stimmen</label>
+          <button id="skip" class="pill">Überspringen</button>
+        </div>
+        <div class="card stage-card">
+          <div id="staff" class="staff-wrap"></div>
+          <div id="reading-feedback" class="feedback">Spiel die Note auf deinem Klavier</div>
+        </div>
+        <div class="stats">
+          <div class="card stat"><div id="r-correct" class="num">0</div><div class="muted">richtig</div></div>
+          <div class="card stat"><div id="r-wrong" class="num">0</div><div class="muted">daneben</div></div>
+          <div class="card stat"><div id="r-time" class="num">–</div><div class="muted">Sek. pro Note</div></div>
+          <div class="card stat"><div id="r-run" class="num">0</div><div class="muted">Serie</div></div>
+        </div>
+      </section>
+
+      <!-- Tonleitern -->
+      <section id="view-scales" class="view" hidden>
+        <div class="toolbar">
+          <select id="scale-root"></select>
+          <select id="scale-kind"></select>
+          <button id="scale-reset" class="pill">Neu starten</button>
+        </div>
+        <div class="card stage-card">
+          <div id="scale-title" class="scale-title">C-Dur</div>
+          <div id="scale-notes" class="scale-notes"></div>
+          <div id="scale-feedback" class="feedback">Eine Oktave hoch und wieder runter, ab dem markierten Ton</div>
+        </div>
+        <div class="stats">
+          <div class="card stat"><div id="s-tempo" class="num">–</div><div class="muted">Töne pro Minute</div></div>
+          <div class="card stat"><div id="s-even" class="num">–</div><div class="muted">Gleichmäßigkeit</div></div>
+          <div class="card stat"><div id="s-errors" class="num">0</div><div class="muted">Fehler</div></div>
+          <div class="card stat"><div id="s-best" class="num">–</div><div class="muted">Bestes Tempo</div></div>
+        </div>
+      </section>
+
+      <!-- Metronom -->
+      <section id="view-metro" class="view" hidden>
+        <div class="card metro">
+          <div id="beats" class="beats"></div>
+          <div class="bpm-row">
+            <button id="bpm-down" class="round" aria-label="Langsamer">−</button>
+            <div><div id="bpm" class="bpm">80</div><div class="muted">Schläge pro Minute</div></div>
+            <button id="bpm-up" class="round" aria-label="Schneller">+</button>
+          </div>
+          <input id="bpm-slider" type="range" min="30" max="220" value="80" aria-label="Tempo" />
+          <div class="toolbar center">
+            <select id="metre"><option value="2">2/4</option><option value="3">3/4</option><option value="4" selected>4/4</option><option value="6">6/8</option></select>
+            <button id="tap" class="pill">Tippen</button>
+            <button id="metro-go" class="pill primary">Start</button>
+          </div>
+        </div>
+      </section>
     </main>
 
-    <section class="console" aria-label="Einstellungen">
-      <div class="ctl">
-        <span class="cap">Oktave</span>
-        <div class="stepper">
-          <button id="oct-down" aria-label="Oktave tiefer">−</button>
-          <output id="octave">C4</output>
-          <button id="oct-up" aria-label="Oktave höher">+</button>
-        </div>
-      </div>
-      <button id="sustain" class="pedal" aria-pressed="false" title="Haltepedal (Leertaste)">Pedal</button>
-      <label class="ctl"><span class="cap">Lautstärke</span><input id="volume" type="range" min="0" max="1" step="0.01" /></label>
-      <label class="ctl"><span class="cap">Hall</span><input id="reverb" type="range" min="0" max="0.8" step="0.01" /></label>
-      <label class="ctl"><span class="cap">Beschriftung</span>
-        <select id="labels"><option value="none">Keine</option><option value="c">Nur C</option><option value="all">Alle</option></select>
-      </label>
-      <label class="ctl"><span class="cap">Notennamen</span>
-        <select id="naming"><option value="german">Deutsch (H)</option><option value="international">International (B)</option></select>
-      </label>
-    </section>
-
-    <div id="keyboard" class="keyboard"></div>
-
-    <button id="start" class="start">
-      <span class="start-title">Tippen zum Spielen</span>
-      <span class="start-sub">Tastatur A–K · Leertaste = Pedal · ← → Oktave · MIDI wird automatisch erkannt</span>
-    </button>
+    <footer class="foot">
+      <label class="check"><input id="midi-sound" type="checkbox" checked /> MIDI-Keyboard über den Lautsprecher spielen</label>
+      <label class="check">Lautstärke <input id="volume" type="range" min="0" max="1" step="0.01" /></label>
+    </footer>
     <script type="module" src="./src/main.ts"></script>
   </body>
 </html>

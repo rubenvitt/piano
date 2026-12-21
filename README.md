@@ -1,22 +1,24 @@
 # Piano
 
-A modern piano in the browser. No samples, no backend: the sound is synthesized with the Web Audio API, so it starts instantly and works offline (installable as a PWA).
+A practice companion for a real piano, in the browser. It listens to your acoustic piano through the microphone (or to a MIDI keyboard), logs your practice time automatically and gives live feedback in small exercises. No backend: everything stays in your browser.
 
 ## Features
 
-- 88 keys, multi-touch, glissando, pen pressure, velocity from where you hit the key
-- Computer keyboard: `A`–`K` white keys, `W E T Z/Y U O P` black keys, `Shift` = louder, `Space` = sustain pedal, `←`/`→` (or `Q`/`X`) = octave
-- MIDI keyboards are detected automatically (Web MIDI, incl. sustain pedal CC64)
-- Live chord and interval detection (German or international note names)
-- Glowing note ribbons rising from the keys
-- Record and play back what you played
-- Volume, reverb, key labels; settings are remembered
+- **Automatic practice log**: a few notes in a row start a session, 90 s of silence ends it. Daily goal ring, streak, last 7 days.
+- **Note reading**: a note appears on the staff, you play it on your piano. Levels from treble clef basics to ledger lines and accidentals.
+- **Scales**: major and minor scales up and down, checked note by note, with tempo, evenness and personal best.
+- **Metronome**: sample-accurate, tap tempo, 2/4 to 6/8.
+- **MIDI**: keyboards are detected automatically and can play through the built-in piano sound.
+
+Pitch detection uses YIN on the microphone signal and works for single notes (exercises) and for counting played notes.
 
 ## Development
 
 ```bash
 npm install
-npm run dev     # http://localhost:5173
+npm run dev     # http://localhost:5173 (microphone needs localhost or https)
 npm test
 npm run build   # static site in dist/
 ```
+
+Every push to the default branch is deployed to GitHub Pages.
