@@ -21,4 +21,4 @@ npm test
 npm run build   # static site in dist/
 ```
 
-Every push to the default branch is deployed to GitHub Pages.
+Every push to the default branch is deployed to GitHub Pages (https://rubenvitt.github.io/piano/) once Pages is set to "GitHub Actions" in the repository settings.
